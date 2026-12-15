@@ -10,29 +10,30 @@
 #include "rtc-manager.h"
 #include "backlight-manager.h"
 #include "screen-manager.h"
+#include "battery-manager.h"
 
 /*To use the built-in examples and demos of LVGL uncomment the includes below respectively.
  *You also need to copy `lvgl/examples` to `lvgl/src/examples`. Similarly for the demos `lvgl/demos` to `lvgl/src/demos`.
  *Note that the `lv_examples` library is for LVGL v7 and you shouldn't install it for this version (since LVGL v8)
  *as the examples and demos are now part of the main LVGL library. */
 
-//#include <examples/lv_examples.h>
-//#include <demos/lv_demos.h>
+// #include <examples/lv_examples.h>
+// #include <demos/lv_demos.h>
 
 // Set Touch Driver
-CST816S touch(TOUCH_SDA, TOUCH_SCL, TOUCH_RST, TOUCH_IRQ);	// sda, scl, rst, irq
+CST816S touch(TOUCH_SDA, TOUCH_SCL, TOUCH_RST, TOUCH_IRQ); // sda, scl, rst, irq
 
 /*Set to your screen resolution and rotation*/
-#define TFT_HOR_RES   240
-#define TFT_VER_RES   240
-#define TFT_ROTATION  LV_DISPLAY_ROTATION_270
+#define TFT_HOR_RES 240
+#define TFT_VER_RES 240
+#define TFT_ROTATION LV_DISPLAY_ROTATION_270
 
 /*LVGL draw into this buffer, 1/10 screen size usually works well. The size is in bytes*/
 #define DRAW_BUF_SIZE (TFT_HOR_RES * TFT_VER_RES / 10 * (LV_COLOR_DEPTH / 8))
 uint32_t draw_buf[DRAW_BUF_SIZE / 4];
 
 #if LV_USE_LOG != 0
-void my_print( lv_log_level_t level, const char * buf )
+void my_print(lv_log_level_t level, const char *buf)
 {
     LV_UNUSED(level);
     Serial.println(buf);
@@ -41,7 +42,7 @@ void my_print( lv_log_level_t level, const char * buf )
 #endif
 
 /* LVGL calls it when a rendered image needs to copied to the display*/
-void my_disp_flush( lv_display_t *disp, const lv_area_t *area, uint8_t * px_map)
+void my_disp_flush(lv_display_t *disp, const lv_area_t *area, uint8_t *px_map)
 {
     /*Copy `px map` to the `area`*/
 
@@ -59,7 +60,8 @@ void my_disp_flush( lv_display_t *disp, const lv_area_t *area, uint8_t * px_map)
 
 QueueHandle_t touchQueue;
 
-struct TouchData {
+struct TouchData
+{
     bool pressed;
     uint16_t x;
     uint16_t y;
@@ -70,35 +72,45 @@ void touchTask(void *pvParameters)
 {
     touch.begin();
     TouchData data;
-    while (1) {
+    while (1)
+    {
         bool touched = touch.available();
-        if(!touched) {
+        if (!touched)
+        {
             data.pressed = false;
-        } else {
+        }
+        else
+        {
             data.pressed = true;
 
             data.x = TFT_WIDTH - touch.data.x;
             data.y = TFT_HEIGHT - touch.data.y;
-
         }
-            xQueueSend(touchQueue, &data, pdMS_TO_TICKS(10));
-            vTaskDelay(pdMS_TO_TICKS(20));
+        xQueueSend(touchQueue, &data, pdMS_TO_TICKS(10));
+        vTaskDelay(pdMS_TO_TICKS(20));
     }
 }
 
-void my_touchpad_read(lv_indev_t * indev, lv_indev_data_t * data) {
+void my_touchpad_read(lv_indev_t *indev, lv_indev_data_t *data)
+{
     TouchData receivedData;
 
-    if (xQueueReceive(touchQueue, &receivedData, 0) == pdPASS) {
-            if (receivedData.pressed) {
-                data->state = LV_INDEV_STATE_PRESSED;
-                data->point.x = receivedData.x;
-                data->point.y = receivedData.y;
-            } else {
-                data->state = LV_INDEV_STATE_RELEASED;
-            }
-        } else {
+    if (xQueueReceive(touchQueue, &receivedData, 0) == pdPASS)
+    {
+        if (receivedData.pressed)
+        {
+            data->state = LV_INDEV_STATE_PRESSED;
+            data->point.x = receivedData.x;
+            data->point.y = receivedData.y;
+        }
+        else
+        {
             data->state = LV_INDEV_STATE_RELEASED;
+        }
+    }
+    else
+    {
+        data->state = LV_INDEV_STATE_RELEASED;
     }
 }
 
@@ -108,13 +120,14 @@ static uint32_t my_tick(void)
     return millis();
 }
 
-void clock_hands_cb(lv_timer_t * update_clock) {
+void clock_hands_cb(lv_timer_t *update_clock)
+{
     time_struct current_time;
     current_time = get_rtc_time();
     int32_t hours_rot;
     int32_t minutes_rot;
     int32_t seconds_rot;
-    hours_rot = (((current_time.hour % 12) * 30) + (current_time.minute * 0.5) + (current_time.second * 1/120)) * 10;
+    hours_rot = (((current_time.hour % 12) * 30) + (current_time.minute * 0.5) + (current_time.second * 1 / 120)) * 10;
     minutes_rot = ((current_time.minute * 6) + (current_time.second * 0.1)) * 10;
     seconds_rot = (current_time.second * 6) * 10;
     lv_image_set_rotation(objects.hours_hand, hours_rot);
@@ -124,13 +137,13 @@ void clock_hands_cb(lv_timer_t * update_clock) {
 
 void setup()
 {
-    
+
     String LVGL_Arduino = "Hello Arduino! ";
     LVGL_Arduino += String('V') + lv_version_major() + "." + lv_version_minor() + "." + lv_version_patch();
 
-    Serial.begin( 115200 );
-    Serial.println( LVGL_Arduino );
-    
+    Serial.begin(115200);
+    Serial.println(LVGL_Arduino);
+
     lv_init();
 
     /*Set a tick source so that LVGL will know how much time elapsed. */
@@ -138,10 +151,10 @@ void setup()
 
     /* register print function for debugging */
 #if LV_USE_LOG != 0
-    lv_log_register_print_cb( my_print );
+    lv_log_register_print_cb(my_print);
 #endif
 
-    lv_display_t * disp;
+    lv_display_t *disp;
 #if LV_USE_TFT_ESPI
     /*TFT_eSPI can be enabled lv_conf.h to initialize the display in a simple way*/
     disp = lv_tft_espi_create(TFT_HOR_RES, TFT_VER_RES, draw_buf, sizeof(draw_buf));
@@ -161,13 +174,12 @@ void setup()
         "TouchTask",
         4096,
         NULL,
-        2,
+        1,
         NULL,
-        0
-    );
+        0);
 
     /*Initialize the (dummy) input device driver*/
-    lv_indev_t * indev = lv_indev_create();
+    lv_indev_t *indev = lv_indev_create();
     lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER); /*Touchpad should have POINTER type*/
     lv_indev_set_read_cb(indev, my_touchpad_read);
 
@@ -189,7 +201,7 @@ void setup()
 
      lv_demo_widgets();
      */
-    
+
     // lv_demo_music();
 
     BLEServerManager::init();
@@ -199,39 +211,44 @@ void setup()
         "RTCTask",
         4096,
         NULL,
-        2,
+        0,
         NULL,
-        0
-    );
+        0);
 
-     DisplayManager::init(2);
+    BatteryManager::init(1);
+    DisplayManager::init(2);
 
-     ui_init();
+    ui_init();
 
-     lv_timer_t * update_clock = lv_timer_create_basic();
-     lv_timer_set_cb(update_clock, clock_hands_cb);
-     lv_timer_set_period(update_clock, 1000);
+    lv_timer_t *update_clock = lv_timer_create_basic();
+    lv_timer_set_cb(update_clock, clock_hands_cb);
+    lv_timer_set_period(update_clock, 1000);
 
     lv_obj_add_event_cb(
         objects.main,
         screen_gesture_cb_main,
         LV_EVENT_GESTURE,
-        NULL
-    );
+        NULL);
 
     lv_obj_add_event_cb(
         objects.brightness,
         screen_gesture_cb_brightness,
         LV_EVENT_GESTURE,
-        NULL
-    );
+        NULL);
 
     lv_obj_add_event_cb(
         objects.bluetooth,
         screen_gesture_cb_bluetooth,
         LV_EVENT_GESTURE,
-        NULL
-    );
+        NULL);
+
+    lv_obj_add_event_cb(
+        objects.battery,
+        screen_gesture_cb_battery,
+        LV_EVENT_GESTURE,
+        NULL);
+
+    lv_bar_set_orientation(objects.battery_screen_background_bar, LV_BAR_ORIENTATION_VERTICAL);
 }
 
 void loop()

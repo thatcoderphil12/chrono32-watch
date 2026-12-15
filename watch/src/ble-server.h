@@ -2,9 +2,10 @@
 
 #include <NimBLEDevice.h>
 
-extern QueueHandle_t rtcQueue; 
+extern QueueHandle_t rtcQueue;
 
-enum class BLEEnum {
+enum class BLEEnum
+{
     CONNECTED,
     CONNECTING,
     DISCONNECTED
@@ -17,6 +18,7 @@ private:
     static bool isConnected;
     static NimBLEAdvertising *advertising;
     static NimBLEServer *server;
+
 public:
     BLEServerManager();
     static void init();

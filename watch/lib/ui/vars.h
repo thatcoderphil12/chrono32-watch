@@ -19,7 +19,10 @@ enum FlowGlobalVariables {
     FLOW_GLOBAL_VARIABLE_BL_CONNECTING = 3,
     FLOW_GLOBAL_VARIABLE_BL_CONNECTED = 4,
     FLOW_GLOBAL_VARIABLE_BL_DISCONNECTED = 5,
-    FLOW_GLOBAL_VARIABLE_BL_STRING = 6
+    FLOW_GLOBAL_VARIABLE_BL_STRING = 6,
+    FLOW_GLOBAL_VARIABLE_BATTERY_PERCENTAGE = 7,
+    FLOW_GLOBAL_VARIABLE_BATTERY_PERCENTAGE_INT = 8,
+    FLOW_GLOBAL_VARIABLE_BATTERY_VOLTAGE_STRING = 9
 };
 
 // Native global variables
@@ -38,6 +41,12 @@ extern bool get_var_bl_disconnected();
 extern void set_var_bl_disconnected(bool value);
 extern const char *get_var_bl_string();
 extern void set_var_bl_string(const char *value);
+extern const char *get_var_battery_percentage();
+extern void set_var_battery_percentage(const char *value);
+extern int32_t get_var_battery_percentage_int();
+extern void set_var_battery_percentage_int(int32_t value);
+extern const char *get_var_battery_voltage_string();
+extern void set_var_battery_voltage_string(const char *value);
 
 #ifdef __cplusplus
 }

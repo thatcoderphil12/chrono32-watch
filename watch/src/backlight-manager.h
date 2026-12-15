@@ -6,6 +6,7 @@ private:
     static uint8_t bl_pin;
     static uint8_t bl_value;
     static bool is_init;
+
 public:
     DisplayManager();
     ~DisplayManager();

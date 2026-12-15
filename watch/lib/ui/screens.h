@@ -14,17 +14,21 @@ enum ScreensEnum {
     SCREEN_ID_MAIN = 1,
     SCREEN_ID_BRIGHTNESS = 2,
     SCREEN_ID_BLUETOOTH = 3,
-    _SCREEN_ID_LAST = 3
+    SCREEN_ID_BATTERY = 4,
+    _SCREEN_ID_LAST = 4
 };
 
 typedef struct _objects_t {
     lv_obj_t *main;
     lv_obj_t *brightness;
     lv_obj_t *bluetooth;
+    lv_obj_t *battery;
     lv_obj_t *date;
     lv_obj_t *seconds_hand;
     lv_obj_t *minutes_hand;
     lv_obj_t *hours_hand;
+    lv_obj_t *obj0;
+    lv_obj_t *obj1;
     lv_obj_t *brightness_arc;
     lv_obj_t *brightness_text;
     lv_obj_t *bluetooth_image_connecting;
@@ -32,6 +36,9 @@ typedef struct _objects_t {
     lv_obj_t *bluetooth_image_disconnected;
     lv_obj_t *bluetooth_status;
     lv_obj_t *ble_toggle_button;
+    lv_obj_t *battery_screen_background_bar;
+    lv_obj_t *battery_screen_percentage;
+    lv_obj_t *battery_screen_voltage;
 } objects_t;
 
 extern objects_t objects;
@@ -44,6 +51,9 @@ void tick_screen_brightness();
 
 void create_screen_bluetooth();
 void tick_screen_bluetooth();
+
+void create_screen_battery();
+void tick_screen_battery();
 
 void tick_screen_by_id(enum ScreensEnum screenId);
 void tick_screen(int screen_index);
