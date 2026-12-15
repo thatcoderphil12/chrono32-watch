@@ -83,6 +83,26 @@ void create_screen_main() {
             lv_image_set_pivot(obj, 0, 83);
             lv_image_set_rotation(obj, 9);
         }
+        {
+            lv_obj_t *obj = lv_bar_create(parent_obj);
+            objects.obj0 = obj;
+            lv_obj_set_pos(obj, 100, 170);
+            lv_obj_set_size(obj, 40, 20);
+            lv_obj_set_style_radius(obj, 0, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_color(obj, lv_color_hex(0x1e88e5), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+            lv_obj_set_style_radius(obj, 10, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_color(obj, lv_color_hex(0x1e88e5), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(obj, 63.75, LV_PART_MAIN | LV_STATE_DEFAULT);
+        }
+        {
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.obj1 = obj;
+            lv_obj_set_pos(obj, 102, 175);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            add_style_8_bit__text_(obj);
+            lv_obj_set_style_text_color(obj, lv_color_hex(0xe3f2fd), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "");
+        }
     }
     
     tick_screen_main();
@@ -95,6 +115,24 @@ void tick_screen_main() {
         if (strcmp(new_val, cur_val) != 0) {
             tick_value_change_obj = objects.date;
             lv_label_set_text(objects.date, new_val);
+            tick_value_change_obj = NULL;
+        }
+    }
+    {
+        int32_t new_val = get_var_battery_percentage_int();
+        int32_t cur_val = lv_bar_get_value(objects.obj0);
+        if (new_val != cur_val) {
+            tick_value_change_obj = objects.obj0;
+            lv_bar_set_value(objects.obj0, new_val, LV_ANIM_ON);
+            tick_value_change_obj = NULL;
+        }
+    }
+    {
+        const char *new_val = get_var_battery_percentage();
+        const char *cur_val = lv_label_get_text(objects.obj1);
+        if (strcmp(new_val, cur_val) != 0) {
+            tick_value_change_obj = objects.obj1;
+            lv_label_set_text(objects.obj1, new_val);
             tick_value_change_obj = NULL;
         }
     }
@@ -264,14 +302,89 @@ void tick_screen_bluetooth() {
     }
 }
 
+void create_screen_battery() {
+    lv_obj_t *obj = lv_obj_create(0);
+    objects.battery = obj;
+    lv_obj_set_pos(obj, 0, 0);
+    lv_obj_set_size(obj, 240, 240);
+    {
+        lv_obj_t *parent_obj = obj;
+        {
+            // Battery-Screen-Background-Bar
+            lv_obj_t *obj = lv_bar_create(parent_obj);
+            objects.battery_screen_background_bar = obj;
+            lv_obj_set_pos(obj, 0, 0);
+            lv_obj_set_size(obj, 240, 240);
+            lv_obj_set_style_bg_color(obj, lv_color_hex(0x1565c0), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_opa(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_radius(obj, 0, LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_obj_set_style_bg_color(obj, lv_color_hex(0x1565c0), LV_PART_INDICATOR | LV_STATE_DEFAULT);
+            lv_obj_set_style_radius(obj, 0, LV_PART_INDICATOR | LV_STATE_DEFAULT);
+        }
+        {
+            // Battery-Screen-Percentage
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.battery_screen_percentage = obj;
+            lv_obj_set_pos(obj, 102, 114);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            add_style_8_bit__text_(obj);
+            lv_obj_set_style_text_color(obj, lv_color_hex(0xe3f2fd), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "");
+        }
+        {
+            // Battery-Screen-Voltage
+            lv_obj_t *obj = lv_label_create(parent_obj);
+            objects.battery_screen_voltage = obj;
+            lv_obj_set_pos(obj, 84, 135);
+            lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+            add_style_8_bit__text_(obj);
+            lv_obj_set_style_text_color(obj, lv_color_hex(0xe3f2fd), LV_PART_MAIN | LV_STATE_DEFAULT);
+            lv_label_set_text(obj, "");
+        }
+    }
+    
+    tick_screen_battery();
+}
+
+void tick_screen_battery() {
+    {
+        int32_t new_val = get_var_battery_percentage_int();
+        int32_t cur_val = lv_bar_get_value(objects.battery_screen_background_bar);
+        if (new_val != cur_val) {
+            tick_value_change_obj = objects.battery_screen_background_bar;
+            lv_bar_set_value(objects.battery_screen_background_bar, new_val, LV_ANIM_ON);
+            tick_value_change_obj = NULL;
+        }
+    }
+    {
+        const char *new_val = get_var_battery_percentage();
+        const char *cur_val = lv_label_get_text(objects.battery_screen_percentage);
+        if (strcmp(new_val, cur_val) != 0) {
+            tick_value_change_obj = objects.battery_screen_percentage;
+            lv_label_set_text(objects.battery_screen_percentage, new_val);
+            tick_value_change_obj = NULL;
+        }
+    }
+    {
+        const char *new_val = get_var_battery_voltage_string();
+        const char *cur_val = lv_label_get_text(objects.battery_screen_voltage);
+        if (strcmp(new_val, cur_val) != 0) {
+            tick_value_change_obj = objects.battery_screen_voltage;
+            lv_label_set_text(objects.battery_screen_voltage, new_val);
+            tick_value_change_obj = NULL;
+        }
+    }
+}
+
 typedef void (*tick_screen_func_t)();
 tick_screen_func_t tick_screen_funcs[] = {
     tick_screen_main,
     tick_screen_brightness,
     tick_screen_bluetooth,
+    tick_screen_battery,
 };
 void tick_screen(int screen_index) {
-    if (screen_index >= 0 && screen_index < 3) {
+    if (screen_index >= 0 && screen_index < 4) {
         tick_screen_funcs[screen_index]();
     }
 }
@@ -362,6 +475,7 @@ void change_color_theme(uint32_t theme_index) {
     lv_obj_invalidate(objects.main);
     lv_obj_invalidate(objects.brightness);
     lv_obj_invalidate(objects.bluetooth);
+    lv_obj_invalidate(objects.battery);
 }
 uint32_t theme_colors[1][1] = {
     { 0xff1565c0 },
@@ -383,4 +497,5 @@ void create_screens() {
     create_screen_main();
     create_screen_brightness();
     create_screen_bluetooth();
+    create_screen_battery();
 }

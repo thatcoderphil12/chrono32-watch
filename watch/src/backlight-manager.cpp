@@ -5,8 +5,10 @@ DisplayManager::DisplayManager()
 {
 }
 
-void DisplayManager::init(uint8_t pin) {
-    if (is_init != true) {
+void DisplayManager::init(uint8_t pin)
+{
+    if (is_init != true)
+    {
         bl_pin = pin;
         bl_value = 255;
         pinMode(bl_pin, OUTPUT);
@@ -15,24 +17,31 @@ void DisplayManager::init(uint8_t pin) {
     }
 }
 
-uint8_t DisplayManager::get_backlight() {
-    if (is_init) {
+uint8_t DisplayManager::get_backlight()
+{
+    if (is_init)
+    {
         return bl_value;
     }
-    else {
+    else
+    {
         return 0;
     }
 }
 
-void DisplayManager::set_backlight(uint8_t value) {
-    if (is_init) {
+void DisplayManager::set_backlight(uint8_t value)
+{
+    if (is_init)
+    {
         analogWrite(bl_pin, value);
         bl_value = value;
     }
 }
 
-void DisplayManager::shutdown() {
-    if (is_init) {
+void DisplayManager::shutdown()
+{
+    if (is_init)
+    {
         analogWrite(bl_pin, 0);
         pinMode(bl_pin, INPUT);
         bl_value = 0;

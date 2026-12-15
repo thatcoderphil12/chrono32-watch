@@ -2,7 +2,8 @@
 
 void rtc_recieve(void *pvParameters);
 
-typedef struct {
+typedef struct
+{
     int_fast8_t second;
     int_fast8_t minute;
     int_fast8_t hour;
